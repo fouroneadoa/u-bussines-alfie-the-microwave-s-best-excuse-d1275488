@@ -15,12 +15,23 @@ LINE = (
 MAX_CHARS = 280
 
 
+def validate_entry(line):
+    """Check the entry before writing: one line, 1-280 chars, plain ASCII.
+
+    Raises ValueError (not assert) so the gate still runs under `python -O`,
+    where assert statements are stripped out.
+    """
+    if "\n" in line:
+        raise ValueError("entry must be a single line")
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError("entry must be 1-280 characters")
+    if not all(ord(ch) < 128 for ch in line):
+        raise ValueError("entry must be plain ASCII")
+    return line
+
+
 def main():
-    line = LINE.strip()
-    # Guards: exactly one line, inside the cap, plain ASCII.
-    assert "\n" not in line, "entry must be a single line"
-    assert 1 <= len(line) <= MAX_CHARS, "entry must be 1-280 characters"
-    assert all(ord(ch) < 128 for ch in line), "entry must be plain ASCII"
+    line = validate_entry(LINE.strip())
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUT_DIR")
     if not out_dir:
